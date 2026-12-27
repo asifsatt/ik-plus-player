@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>IK+ player</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IK+">
+<meta name="claude:search" content="A browser player for the Amiga karate game IK+ (International Karate Plus) on iPhone, iPad and computers. Pick your own IK+ JST .lha file and fight with touch controls, a keyboard or a controller. The page shows three fighters in front of a red sunset over the sea. No game is included.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--red:#b3201b;--dark:#3a0b1c;--sun:#ffd23f;--paper:#fff4e2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--dark);color:var(--paper);font:17px/1.5 "Avenir Next","Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+#home{min-height:100vh;display:flex;flex-direction:column}
+svg.art{display:block;width:100%;height:clamp(120px,26vh,300px);background:#f2683c}
+main{flex:1;padding:20px 16px 36px}
+.in{max-width:620px;margin:auto}
+h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:0 0 8px}
+p{margin:0 0 16px}a{color:var(--sun)}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#5c1428;border-radius:14px;padding:12px 14px;margin:0 0 10px;min-height:64px;cursor:pointer}
+.pick b{display:block}.pick span span{display:block;font-size:15px;color:#ffd9c2;overflow-wrap:anywhere}
+.pick i{flex:none;font-style:normal;background:var(--paper);color:var(--dark);border-radius:999px;padding:9px 16px;font-size:16px}
+.pick:focus-within{outline:3px solid #fff}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+label.chk{display:flex;gap:12px;align-items:center;min-height:44px}
+label.chk input{width:22px;height:22px;accent-color:var(--sun)}
+button{font:inherit}
+#goarcade,#play{width:100%;border-radius:14px;font-weight:700;line-height:1.2;cursor:pointer}#goarcade{min-height:68px;border:0;background:var(--sun);color:#2b0b00;font-size:22px;margin:8px 0 10px}#play{min-height:58px;border:2px solid var(--sun);background:none;color:var(--paper);font-size:18px;margin:0 0 14px}#goarcade span,#play span{display:block;font-size:15px;font-weight:400}
+h2{font-size:18px;margin:6px 0 8px}#practices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}#practices button{min-height:52px;border:2px solid var(--sun);border-radius:14px;background:none;color:var(--paper);font-weight:700;font-size:16px;cursor:pointer}#practices button:disabled{border-color:#7a3a48;cursor:default}
+#goarcade:disabled{background:#7a3a48;color:#ffe3d3;cursor:default}#play:disabled{border-color:#7a3a48;color:#ffe3d3;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#msg{min-height:1.5em;font-size:16px}#pmsg:not(:empty){margin:0 0 10px;font-size:16px}
+.mine{display:flex;gap:14px;align-items:center;margin:0 0 14px}.mine canvas{flex:none;width:min(48%,260px);border-radius:10px;image-rendering:pixelated;background:#000}.mine>div{flex:1}.mine b,.mine label{display:block}.mine label{font-size:15px}.mine input{display:block;width:100%;height:34px;margin:0;accent-color:var(--sun)}.mine button{min-height:44px;padding:0 16px;border:1px solid var(--paper);border-radius:999px;background:none;color:var(--paper);font-size:15px;cursor:pointer}
+details{font-size:16px;border-top:1px solid #8a3548;padding:10px 0}summary{min-height:32px;cursor:pointer;font-weight:700}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0}dt{font-weight:700}dd{margin:0}
+#stage{position:fixed;inset:0;background:#000;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage .ejs_canvas_parent{display:flex;align-items:center;justify-content:center}
+#stage .ejs_canvas{position:absolute!important;left:0;top:0;width:360px!important;height:288px!important;opacity:0;pointer-events:none}
+#stage .ejs_virtualGamepad_parent,#stage .ejs_menu_bar,#stage .ejs_virtualGamepad_open,#stage .ejs_context_menu{display:none!important}
+#tools{position:absolute;left:8px;top:8px;z-index:6;display:flex;gap:5px}#tools button{min-width:68px;min-height:40px;padding:0 8px;border:1px solid #fff9;border-radius:10px;background:#222c;color:#fff;font-size:15px}#tools small{display:block;font-size:12px;line-height:1.1;color:#ffd23f}#tools #looks,#tools #scene{line-height:1.1}@media(max-width:430px){#tools{gap:4px}#tools button{min-width:0;padding:0 4px;font-size:13px}}#tools button.on{background:#ffd23f;color:#2b0b00}
+#deeds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#deeds button{min-height:44px;border:1px solid var(--sun);border-radius:12px;background:none;color:var(--paper);font-size:15px;font-weight:700}#deeds #done{grid-column:1/-1;background:var(--sun);color:#2b0b00}#note{min-height:1.4em;margin-top:6px;font-size:15px;text-align:center;color:var(--paper)}
+.zone{position:absolute;top:52px;bottom:0;z-index:5;touch-action:none}
+#steer{left:0;width:50%}#hit{right:0;width:50%}
+#ring{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border:2px solid #fff5;border-radius:50%;pointer-events:none}
+#ring::after{content:"";position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fff6;transform:translate(var(--x,0),var(--y,0))}
+#acts,#pad{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));--b:clamp(48px,18vmin,72px);display:grid;grid-template-columns:repeat(2,var(--b));gap:8px;pointer-events:none}
+#acts div,#pad div{height:clamp(44px,min(18vmin,17dvh),72px);border-radius:18px;border:2px solid #fff9;background:#7d1420b0;color:#fff;font-size:13px;line-height:1.1;font-weight:700;display:grid;place-items:center;text-align:center}
+#acts .p,#pad .p{background:#1c4fb0b0}#acts .s{background:#8a5a00b0}#acts div.on,#pad div.on{background:#ffd23f;color:#2b0b00}
+#told{position:absolute;left:0;width:min(100vw,166.66dvh);top:18%;z-index:4;text-align:center;font-size:24px;font-weight:700;color:#fff;text-shadow:0 0 6px #000,0 2px 3px #000;pointer-events:none}#told[hidden]{display:none}
+#panel{position:absolute;left:10px;top:56px;z-index:7;width:min(340px,calc(100% - 20px));max-height:calc(100% - 66px);overflow:auto;background:var(--dark);border-radius:14px;padding:12px 14px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;font-size:16px}
+.set span{flex:1}.set button{min-width:148px;min-height:44px;border:0;border-radius:999px;background:var(--paper);color:var(--dark);font-size:15px;font-weight:700;padding:0 14px;cursor:pointer}
+#call{position:fixed;z-index:2;pointer-events:none;text-align:center;font:900 60px/1 Fighter,"Arial Black","Avenir Next","Helvetica Neue",Arial,sans-serif;font-style:italic;color:#ffd23f;-webkit-text-stroke:.03em #1a0620;text-shadow:0 .05em 0 #b02818,0 .09em 0 #1a0620;white-space:nowrap}#call[hidden]{display:none}
+#arcade{display:block;width:min(100vw,160dvh);height:auto;touch-action:none}
+#view{display:block;width:min(100vw,var(--wide,166.66dvh));height:auto;touch-action:none}
+#fire{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:56px;width:96px;height:96px;border-radius:50%;border:2px solid #fff9;background:#c8202aaa;color:#fff;font-weight:700;display:grid;place-items:center;pointer-events:none}
+#fire.on{background:#ff5a4d}
+#wait{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#000;color:var(--paper);pointer-events:none}
+@media(orientation:portrait) and (pointer:coarse){#stage .ejs_canvas_parent{align-items:flex-start;padding-top:56px}#told{top:calc(66px + 62.5vw)}}
+@media(orientation:landscape) and (pointer:coarse){
+#stage{--l:calc(112px + env(safe-area-inset-left));--r:calc(116px + env(safe-area-inset-right))}
+#stage .ejs_canvas_parent{padding:0 var(--r) 0 var(--l);box-sizing:border-box}
+#arcade{width:min(160dvh,calc(100vw - var(--l) - var(--r)))}#view{width:min(var(--wide,160dvh),calc(100vw - var(--l) - var(--r)))}
+#steer{width:55%;top:0}#hit{width:45%;top:44px}
+#ring{left:calc(56px + env(safe-area-inset-left))!important;top:auto!important;bottom:max(22px,env(safe-area-inset-bottom));width:96px;height:96px;margin:0 0 0 -48px}#ring::after{left:25px;top:25px;width:42px;height:42px}
+#acts,#pad{--b:50px;gap:7px;right:calc(5px + env(safe-area-inset-right))}#acts div,#pad div{font-size:11.5px;border-radius:14px}
+#fire{width:88px;height:88px;right:calc(14px + env(safe-area-inset-right))}
+#tools{left:calc(10px + env(safe-area-inset-left));flex-direction:column;gap:6px}#tools button{width:92px;min-height:min(40px,calc((100dvh - 150px)/5 - 5px));padding:0;font-size:14px}#tools{gap:5px;top:5px}
+#panel{left:var(--l);top:4px;width:calc(100vw - var(--l) - var(--r));max-height:calc(100% - 8px);box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;padding:8px 12px}#panel[hidden]{display:none}#panel .set button{min-width:112px;font-size:14px;padding:0 10px}#deeds{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}#deeds button{font-size:14px;padding:0 4px}#note{grid-column:1/-1;margin:0}
+#told{left:var(--l);width:calc(100vw - var(--l) - var(--r))}}
+@media(pointer:fine){#tools{top:auto;bottom:8px}#panel{top:10px}#told{left:50%;transform:translateX(-50%)}#fire,#ring,#acts,#pad{display:none!important}}
+</style></head><body>
+<div id="home">
+<svg class="art" viewBox="0 0 800 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="k" x2="0" y2="1"><stop stop-color="#b3201b"/><stop offset="1" stop-color="#ff9a4a"/></linearGradient>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#d9483a"/><stop offset="1" stop-color="#5c1428"/></linearGradient></defs>
+<rect width="800" height="250" fill="url(#k)"/><circle cx="400" cy="200" r="118" fill="#ffd23f"/>
+<path d="M0 250l90-54 60 26 80-62 92 90zM520 250l100-74 54 34 60-40 66 80z" fill="#7a1a2c"/>
+<rect y="248" width="800" height="80" fill="url(#w)"/>
+<g fill="#ffd23f"><rect x="300" y="256" width="200" height="5"/><rect x="330" y="270" width="140" height="5"/><rect x="352" y="284" width="96" height="4"/></g>
+<rect y="318" width="800" height="62" fill="#3a0b1c"/>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="22">
+<g stroke="#fff4e2"><path d="M176 236l-6 52M170 288l-30 24-8 30M170 288l32 22 4 32M176 240l38 14 26-20M176 240l-26 22 24 12"/></g><circle cx="182" cy="204" r="17" fill="#3a0b1c"/><path d="M158 284h26" stroke="#b3201b" stroke-width="9"/>
+<g stroke="#e63b2e"><path d="M392 196l18 46M410 242l-12 50 10 50M410 242l58-26 44-22M392 200l-34 18-20-20M392 200l-14 36 24 8"/></g><circle cx="380" cy="168" r="17" fill="#3a0b1c"/><path d="M398 244l24-8" stroke="#3a0b1c" stroke-width="9"/>
+<g stroke="#3f7fe0"><path d="M624 232l10 54M634 286l-34 22-2 34M634 286l30 24 12 32M624 238l-42-4-22-18M624 238l28 20-20 16"/></g><circle cx="616" cy="202" r="17" fill="#3a0b1c"/><path d="M620 284h26" stroke="#fff4e2" stroke-width="9"/>
+</g></svg>
+<main><div class="in">
+<h1>IK+ player</h1>
+<p id="lead">Choose your IK+ file once and press play. It stays private to you.</p>
+<label class="pick"><span><b>Game file</b><span id="gname">IK+ v0.9 JST, an .lha file</span></span><i id="choose">Choose</i><input id="game" type="file"></label>
+<label class="chk"><input id="keep" type="checkbox" checked>Remember this file</label>
+<button id="goarcade" data-practice="0" disabled>Play arcade<span>Three fighters, new 16-bit graphics</span></button>
+<button id="play" disabled>Classic Enhanced<span>The same game with the first graphics, sharpened</span></button>
+<h2>Settings</h2><div id="sets"></div>
+<h2>Your backgrounds</h2>
+<label class="pick"><span><b>Pictures for the 16-bit look</b><span>Pick one or more. They stay private to you</span></span><i>Add</i><input id="photos" type="file" accept="image/*" multiple></label>
+<div id="pmsg" role="status"></div><div id="mine"></div>
+<h2>Practice</h2><div id="practices"><button data-practice="1" disabled>Moves</button><button data-practice="2" disabled>Attacker</button><button data-practice="3" disabled>Shield and balls</button><button data-practice="4" disabled>Bombs</button></div>
+<div id="msg" role="status"></div>
+<details><summary>Move buttons</summary><dl><dt>Left thumb</dt><dd>slide left or right to walk, up to jump. Walking also breaks off a move. After each move your fighter stands until your thumb slides again</dd><dt>Block</dt><dd>when an opponent close to you attacks, slide away from them and hold. A block stops the hit. In the original game it was only a pose and hits still landed; for that, set Block to Original</dd><dt>Tap</dt><dd>tap any empty part of the screen to step back</dd><dt>Punch</dt><dd>high or mid</dd><dt>Kick</dt><dd>high, mid or low</dd><dt>Sweep</dt><dd>takes the legs away</dd><dt>Turn</dt><dd>face the other way</dd><dt>Special</dt><dd>flying kick. With the left thumb: towards your front, head butt; behind you, somersault; up, split kick; down, sweep behind you; diagonally down and behind you, back kick</dd></dl><p>The buttons follow the way your fighter faces. To start a match from the intro, tap any of them once the logo has drawn.</p></details>
+<details><summary>Arcade mode and new graphics</summary><p>Arcade is IK+ as it was made: three fighters, points for each hit, and the clock, in new 16-bit graphics. Matches, bonus rounds, scores and speed are the same as in Classic Enhanced. Speed, under Settings, uses the game's own speed keys: Normal, Fast (Swift), Turbo and Slow. Tap Graphics on the game screen to change the look at any time, and Scene to choose a background, or Changes for a new one after each mini game and each new match. There are seven, and you can add your own pictures under Your backgrounds: they are redrawn in 16-bit colours. Ground level sets where the floor starts.</p></details>
+<details><summary>Shield and balls</summary><p>The game sends up to 64 balls or 32 bombs. In the ball game, the buttons change to the six places for your shield: left or right, and high, mid or low. Tap one and the shield stays there. The left thumb works too: slide it diagonally down for low balls.</p></details>
+<details><summary>Practice</summary><p>The clock stands still in all four. Moves: your fighter alone, with the name of each move as you do it. Attacker: the red fighter walks up, warns you, then strikes. Step back out of reach, jump, or block. Shield and balls, and Bombs: the two games from between fights, over and over. Change between them, or go to a match, under Settings, Game.</p></details>
+<details><summary>Classic, keyboard and controller</summary><p>Classic is the original joystick: the left half steers in eight directions and the right half is Fire. On a computer, use the arrow keys and X. Bluetooth controllers work too.</p></details>
+<details><summary>Keys, pause and saving</summary><p>Keys opens the Amiga keyboard: steer to a key and tap a button to press it. Graphics changes the look at once, and Scene the background of the new graphics. Pause stops the game. Settings pauses it too, and has sound, saving and loading your place, and starting again. Turn the phone sideways for a bigger picture.</p></details>
+<details><summary>Open source software</summary><p>Runs on <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> 4.2.3 (GPL-3.0) and the <a href="https://github.com/EmulatorJS/libretro-uae">PUAE core</a> (GPL-2.0), rebuilt from source, with its built-in AROS ROM. The archive reader and the HD picture come from <a href="https://github.com/asifsatt/xenon2-ios-web">the Xenon 2 web player</a> (GPL-3.0). No game is included. The lettering is Kanit, under the SIL Open Font License (<a href="font-license.txt">license</a>).</p></details>
+</div></main></div>
+<div id="stage" hidden><div id="gamebox"></div></div>
+<script src="fonts.js"></script>
+<script src="lha.js"></script>
+<script src="screen.js"></script>
+<script src="view.js"></script>
+<script src="art.js"></script>
+<script src="tween.js"></script>
+<script src="stages.js"></script>
+<script src="account.js"></script>
+<script src="pictures.js"></script>
+<script src="bonus.js"></script>
+<script src="arcade.js"></script>
+<script src="practice.js"></script>
+<script src="controls.js"></script>
+<script>
+{
+// Some private modes throw on any storage access. Treat that as "no storage" so the game still runs.
+for(const k of ['localStorage','indexedDB']){let ok=false;try{ok=!!window[k]}catch{}if(!ok)try{Object.defineProperty(window,k,{value:undefined,configurable:true})}catch{}}
+const $=i=>document.getElementById(i);let game=null; // {name, data: the game program IK00}
+const say=t=>{$('msg').textContent=t};
+// ---- remembered file (IndexedDB, this browser only)
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('ikplus-player',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const store=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
+const starts=[$('play'),...document.querySelectorAll('[data-practice]')];
+const show=()=>{if(game){$('gname').textContent=game.name;$('choose').textContent='Change';$('lead').textContent='Your game file is ready. Press play.'}starts.forEach(b=>{b.disabled=!game})};
+
+// ---- the game: one self-unpacking program that runs at $600
+const ROOM=0x2e800; // bytes the boot sector reads
+const isGame=d=>d.length>0x240&&d.length<=ROOM&&[0x48,0xe7,0xff,0xff].every((v,i)=>d[i]===v)&&[82,78,67,1].every((v,i)=>d[0x232+i]===v);
+function findGame(d){
+  if(isGame(d))return d;
+  if(!(d[2]===45&&d[3]===108&&d[6]===45))throw new Error('That is not an .lha archive. Choose the original IK+ JST .lha file.');
+  const f=Lha.list(d).find(f=>/(^|\/)IK00$/i.test(f.path));
+  if(!f)throw new Error('There is no IK00 file in that archive. This page plays the JST version of IK+.');
+  const g=f.read();
+  if(!isGame(g))throw new Error('That is a different version of IK+, which this page cannot start.');
+  return g;
+}
+// An Amiga floppy: a boot sector that loads the game to $600 and runs it (in place of the JST loader), then the game.
+function makeDisk(g){
+  const disk=new Uint8Array(901120),view=new DataView(disk.buffer);
+  disk.set(Uint8Array.from(atob('RE9TAAAAAAAAAANwSOcAQiA8AALoAHICTq7/OkzfQgBKgGc+KEAmSTN8AAIAHCN8AALoAAAkI0AAKCN8AAAEAAAsTq7+OEoAZhgiSzN8AAkAHEKpACROrv44S/oACk7u/+Jw/051RvwnAEH5AN/wADA8f/8xQACaMUAAnDFAAJZB+gASQ/gEAHAOMthRyP/8TvgEAE/5AAeAACBMQ/gGACA8AAC6ACLYU4Bm+k74BgBOcQ=='),c=>c.charCodeAt(0)));
+  let sum=0;for(let i=0;i<1024;i+=4){sum+=view.getUint32(i);if(sum>0xffffffff)sum=sum%0x100000000+1}
+  view.setUint32(4,~sum>>>0);disk.set(g,1024);return disk;
+}
+// Kept in this browser, and in the player's private part of the page's storage for every other device.
+let parts=0;
+function remember(){const g=game;store('readwrite',s=>s.put(g,'game')).catch(()=>{});Account.put('game',g.data).then(n=>{parts=n;return n&&Account.write('game',{name:g.name,parts:n,size:g.data.length})}).catch(e=>console.error(e))}
+async function forget(){store('readwrite',s=>s.delete('game')).catch(()=>{});try{const k=await Account.read('game');if(k&&k.found){await Account.erase('game');await Account.drop('game',k.data.parts)}}catch(e){console.error(e)}}
+async function take(file){
+  try{game={name:file.name,data:findGame(new Uint8Array(await file.arrayBuffer()))}}catch(e){return say(e.message)}
+  say('');show();if($('keep').checked)remember();
+}
+$('game').addEventListener('change',e=>{if(e.target.files[0])take(e.target.files[0])});
+$('keep').addEventListener('change',e=>{if(!e.target.checked)forget();else if(game)remember()});
+(async()=>{
+  const v=await store('readonly',s=>s.get('game')).catch(()=>null);if(v&&!game){game=v;show()}
+  const k=await Account.read('game');if(!k)return;
+  if(k.found){if(game)return;say('Getting your game file');const d=await Account.get('game',k.data.parts,k.data.size);if(game)return;if(d&&isGame(d)){game={name:k.data.name,data:d};show();say('');store('readwrite',s=>s.put(game,'game')).catch(()=>{})}else say('')}
+  else if(game&&$('keep').checked)remember();
+})().catch(e=>console.error(e));
+
+// ---- settings, on the start page and in the game
+const LIST=[['controls','Controls',['Move buttons','Classic']],['graphics','Graphics',['HD','Original','New 16-bit']],['motion','Motion',['Smooth','Original']],['block','Block',['Original','Stops hits']],['out','When out',['Original','New game']],['scene','Background',['Changes','Harbour','Temple','Garden hall','Market','City','Snow','Savanna']],['speed','Speed',['Normal','Fast','Turbo','Slow']],['practice','Game',['Match','Moves','Attacker','Shield, balls','Bombs']]];
+const settings=window.settings={controls:0,graphics:2,motion:0,block:1,out:1,scene:0,speed:0,practice:0};
+try{Object.assign(settings,JSON.parse(localStorage.getItem('ikplus-settings')||'{}'),{practice:0});if(!settings.since)settings.block=1;if(!(settings.since>2)){settings.graphics=2;settings.since=3}}catch{}
+delete settings.arcade;delete settings.mode;delete settings.quick;
+const labels=()=>document.querySelectorAll('[data-set]').forEach(b=>{b.textContent=LIST.find(l=>l[0]===b.dataset.set)[2][settings[b.dataset.set]]||'Changes'});
+function changeSetting(k){settings[k]=(settings[k]+1)%LIST.find(l=>l[0]===k)[2].length;labels();try{localStorage.setItem('ikplus-settings',JSON.stringify(settings))}catch{};dispatchEvent(new Event('settings'))}
+function settingRows(box,all){
+  box.innerHTML=(all?[LIST[7],...LIST.slice(0,7)]:LIST.slice(0,7)).map(([k,t])=>`<div class="set"><span>${t}</span><button data-set="${k}" aria-label="${t}: change"></button></div>`).join('');
+  box.addEventListener('click',e=>{if(e.target.dataset.set)changeSetting(e.target.dataset.set)});
+  labels();
+}
+let held=null; // the saved place, for when the browser stores nothing
+const saves={put:async s=>{held=s;await store('readwrite',f=>f.put(s,'place')).catch(()=>{})},get:async()=>await store('readonly',f=>f.get('place')).catch(()=>null)||held};
+
+settingRows($('sets'));
+
+// ---- the player's own pictures, after the seven painted backgrounds
+const scenes=LIST.find(l=>l[0]==='scene')[2];
+Pictures.start(store,$('mine'),(loading)=>{scenes.length=8;for(let i=1;i<=Pictures.count;++i)scenes.push('Picture '+i);if(!loading&&settings.scene>=scenes.length){settings.scene=0;try{localStorage.setItem('ikplus-settings',JSON.stringify(settings))}catch{}}labels()});
+$('photos').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';await Pictures.add(files,t=>{$('pmsg').textContent=t})});
+
+// ---- emulator
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.append(s)});
+async function bytes(url,total){
+  const r=await fetch(url);if(!r.ok)throw new Error('Could not load '+url);
+  if(!r.body)return new Uint8Array(await r.arrayBuffer());
+  const rd=r.body.getReader(),parts=[];let n=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;say('Loading the Amiga: '+Math.min(99,Math.round(n/total*100))+'%')}
+  const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out;
+}
+const BOOT_FRAMES=1150; // the Amiga is up and the game is on screen by here
+for(const b of starts)b.addEventListener('click',()=>{
+  settings.practice=+(b.dataset.practice||0);if(b.id==='goarcade')settings.graphics=2;else if(b.id==='play'&&settings.graphics===2)settings.graphics=0;labels();
+  launch()});
+async function launch(){
+  starts.forEach(b=>{b.disabled=true});say('Loading the Amiga');
+  try{
+    const disk=makeDisk(game.data);
+    const options={puae_kickstart:'aros',puae_model:'A500',puae_crop:'disabled',puae_video_resolution:'lores',puae_video_vresolution:'single',puae_video_aspect:'1:1',puae_floppy_speed:'0',puae_floppy_sound:'100'};
+    const wasm=await bytes('core/puae_libretro.wasm',29117837);
+    const css=document.createElement('link');css.rel='stylesheet';css.href='ejs/emulator.css';document.head.append(css);
+    for(const f of ['emulator','nipplejs','shaders','storage','gamepad','GameManager','compression'])await script('ejs/src/'+f+'.js');
+    await script('core/puae_libretro.js');
+    // Hand the core over directly instead of downloading a packed copy.
+    const runtime=window.EJS_Runtime;
+    window.EJS_Runtime=o=>{o.wasmBinary=wasm;return runtime(o)};
+    EmulatorJS.prototype.downloadGameCore=function(){
+      this.defaultCoreOpts={supportsMouse:true,file:'PUAE/PUAE.opt',settings:options};this.extensions=['adf'];this.coreName='puae';this.saveFileExt='nvr';
+      this.repository='https://github.com/EmulatorJS/libretro-uae';this.enableMouseLock=false;this.initModule(wasm);
+    };
+    EmulatorJS.prototype.checkForUpdates=()=>{};
+    if(!window.indexedDB)EJS_GameManager.prototype.mountFileSystems=async function(){this.mkdir('/data');this.mkdir('/data/saves')};
+    EmulatorJS.prototype.checkCompression=async(d,m,each)=>{if(each){each('!!notCompressedData',d);return {}}return {'!!notCompressedData':d}};
+    $('home').hidden=true;$('stage').hidden=false;
+    // Keep each drawn frame readable: view.js reads it and draws the picture the player sees.
+    const getContext=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(t,o){return getContext.call(this,t,/webgl/.test(t)?{...o,preserveDrawingBuffer:true}:o)};
+    const emu=window.EJS_emulator=new EmulatorJS('#gamebox',{
+      gameUrl:new File([disk],'IKplus.adf'),gameName:'IKplus',dataPath:'ejs/',system:'puae',startOnLoad:true,threads:false,
+      disableLocalStorage:true,disableDatabases:true,color:'#e63b2e',backgroundColor:'#000',
+      defaultOptions:{...options,'save-state-location':'browser'},
+      buttonOpts:{netplay:false,cheat:false,cacheManager:false,screenshot:false,screenRecord:false,saveSavFiles:false,loadSavFiles:false},shaders:{}
+    });
+    emu.on('start',()=>{
+      const parent=emu.elements.parent,wait=document.createElement('div');wait.id='wait';wait.textContent='Starting IK+';parent.append(wait);
+      const gm=emu.gameManager;emu.canvas.width=360;emu.canvas.height=288;
+      gm.setFastForwardRatio(0);gm.toggleFastForward(1);
+      const t=setInterval(()=>{if(gm.getFrameNum()<BOOT_FRAMES)return;clearInterval(t);gm.toggleFastForward(0);wait.remove();const view=window.view=View.start(emu,settings);Controls.start(emu,parent,view,settings,b=>settingRows(b,true),saves,changeSetting);},50);
+    });
+  }catch(e){console.error(e);$('home').hidden=false;$('stage').hidden=true;starts.forEach(b=>{b.disabled=false});say('Could not start: '+e.message+'. Reload the page and try again.');}
+}
+}
+</script></body></html>
