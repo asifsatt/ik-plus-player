@@ -31,7 +31,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .mine{display:flex;gap:14px;align-items:center;margin:0 0 14px}.mine canvas{flex:none;width:min(48%,260px);border-radius:10px;image-rendering:pixelated;background:#000}.mine>div{flex:1}.mine b,.mine label{display:block}.mine label{font-size:15px}.mine input{display:block;width:100%;height:34px;margin:0;accent-color:var(--sun)}.mine button{min-height:44px;padding:0 16px;border:1px solid var(--paper);border-radius:999px;background:none;color:var(--paper);font-size:15px;cursor:pointer}
 details{font-size:16px;border-top:1px solid #8a3548;padding:10px 0}summary{min-height:32px;cursor:pointer;font-weight:700}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0}dt{font-weight:700}dd{margin:0}
-#stage{--u:1dvh;position:fixed;inset:0;background:#000;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#least{position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none}
+#stage{--u:1dvh;--v:1vw;position:fixed;inset:0;background:#000;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #stage .ejs_canvas_parent{display:flex;align-items:center;justify-content:center}
 #stage .ejs_canvas{position:absolute!important;left:0;top:0;width:360px!important;height:288px!important;opacity:0;pointer-events:none}
 #stage .ejs_virtualGamepad_parent,#stage .ejs_menu_bar,#stage .ejs_virtualGamepad_open,#stage .ejs_context_menu{display:none!important}
@@ -44,28 +45,28 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px
 #acts,#pad{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));--b:clamp(48px,18vmin,72px);display:grid;grid-template-columns:repeat(2,var(--b));gap:8px;pointer-events:none}
 #acts div,#pad div{height:clamp(44px,min(18vmin,17*var(--u)),72px);border-radius:18px;border:2px solid #fff9;background:#7d1420b0;color:#fff;font-size:13px;line-height:1.1;font-weight:700;display:grid;place-items:center;text-align:center}
 #acts .p,#pad .p{background:#1c4fb0b0}#acts .s{background:#8a5a00b0}#acts div.on,#pad div.on{background:#ffd23f;color:#2b0b00}
-#told{position:absolute;left:0;width:min(100vw,166.66*var(--u));top:18%;z-index:4;text-align:center;font-size:24px;font-weight:700;color:#fff;text-shadow:0 0 6px #000,0 2px 3px #000;pointer-events:none}#told[hidden]{display:none}
+#told{position:absolute;left:0;width:min(100*var(--v),166.66*var(--u));top:18%;z-index:4;text-align:center;font-size:24px;font-weight:700;color:#fff;text-shadow:0 0 6px #000,0 2px 3px #000;pointer-events:none}#told[hidden]{display:none}
 #panel{position:absolute;left:10px;top:56px;z-index:7;width:min(340px,calc(100% - 20px));max-height:calc(100% - 66px);overflow:auto;background:var(--dark);border-radius:14px;padding:12px 14px}
 .set{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;font-size:16px}
 .set span{flex:1}.set button{min-width:148px;min-height:44px;border:0;border-radius:999px;background:var(--paper);color:var(--dark);font-size:15px;font-weight:700;padding:0 14px;cursor:pointer}
 #call{position:fixed;z-index:2;pointer-events:none;text-align:center;font:900 60px/1 Fighter,"Arial Black","Avenir Next","Helvetica Neue",Arial,sans-serif;font-style:italic;color:#ffd23f;-webkit-text-stroke:.03em #1a0620;text-shadow:0 .05em 0 #b02818,0 .09em 0 #1a0620;white-space:nowrap}#call[hidden]{display:none}
-#arcade{display:block;width:min(100vw,160*var(--u));height:auto;touch-action:none}
-#view{display:block;width:min(100vw,var(--wide,166.66*var(--u)));height:auto;touch-action:none}
+#arcade{display:block;width:min(100*var(--v),160*var(--u));height:auto;touch-action:none}
+#view{display:block;width:min(100*var(--v),var(--wide,166.66*var(--u)));height:auto;touch-action:none}
 #fire{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:56px;width:96px;height:96px;border-radius:50%;border:2px solid #fff9;background:#c8202aaa;color:#fff;font-weight:700;display:grid;place-items:center;pointer-events:none}
 #fire.on{background:#ff5a4d}
 #wait{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#000;color:var(--paper);pointer-events:none}
-@media(orientation:portrait) and (pointer:coarse){#stage .ejs_canvas_parent{align-items:flex-start;padding-top:56px}#told{top:calc(66px + 62.5vw)}}
+@media(orientation:portrait) and (pointer:coarse){#stage .ejs_canvas_parent{align-items:flex-start;padding-top:56px}#told{top:calc(66px + 62.5*var(--v))}}
 @media(orientation:landscape) and (pointer:coarse){
 #stage{--l:calc(112px + env(safe-area-inset-left));--r:calc(116px + env(safe-area-inset-right))}
 #stage .ejs_canvas_parent{padding:0 var(--r) 0 var(--l);box-sizing:border-box}
-#arcade{width:min(160*var(--u),calc(100vw - var(--l) - var(--r)))}#view{width:min(var(--wide,160*var(--u)),calc(100vw - var(--l) - var(--r)))}
+#arcade{width:min(160*var(--u),calc(100*var(--v) - var(--l) - var(--r)))}#view{width:min(var(--wide,160*var(--u)),calc(100*var(--v) - var(--l) - var(--r)))}
 #steer{width:55%;top:0}#hit{width:45%;top:44px}
 #ring{left:calc(56px + env(safe-area-inset-left))!important;top:auto!important;bottom:max(22px,env(safe-area-inset-bottom));width:96px;height:96px;margin:0 0 0 -48px}#ring::after{left:25px;top:25px;width:42px;height:42px}
 #acts,#pad{--b:50px;gap:7px;right:calc(5px + env(safe-area-inset-right))}#acts div,#pad div{font-size:11.5px;border-radius:14px}
 #fire{width:88px;height:88px;right:calc(14px + env(safe-area-inset-right))}
 #tools{left:calc(10px + env(safe-area-inset-left));flex-direction:column;gap:6px}#tools button{width:92px;min-height:min(40px,calc((100*var(--u) - 150px)/5 - 5px));padding:0;font-size:14px}#tools{gap:5px;top:5px}
-#panel{left:var(--l);top:4px;width:calc(100vw - var(--l) - var(--r));max-height:calc(100% - 8px);box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;padding:8px 12px}#panel[hidden]{display:none}#panel .set button{min-width:112px;font-size:14px;padding:0 10px}#deeds{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}#deeds button{font-size:14px;padding:0 4px}#note{grid-column:1/-1;margin:0}
-#told{left:var(--l);width:calc(100vw - var(--l) - var(--r))}}
+#panel{left:var(--l);top:4px;width:calc(100*var(--v) - var(--l) - var(--r));max-height:calc(100% - 8px);box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;padding:8px 12px}#panel[hidden]{display:none}#panel .set button{min-width:112px;font-size:14px;padding:0 10px}#deeds{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}#deeds button{font-size:14px;padding:0 4px}#note{grid-column:1/-1;margin:0}
+#told{left:var(--l);width:calc(100*var(--v) - var(--l) - var(--r))}}
 @media(pointer:fine){#tools{top:auto;bottom:8px}#panel{top:10px}#told{left:50%;transform:translateX(-50%)}#fire,#ring,#acts,#pad{display:none!important}}
 </style></head><body>
 <div id="home">
@@ -102,8 +103,9 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px
 <details><summary>Classic, keyboard and controller</summary><p>Classic is the original joystick: the left half steers in eight directions and the right half is Fire. On a computer, use the arrow keys and X. Bluetooth controllers work too.</p></details>
 <details><summary>Keys, pause and saving</summary><p>Keys opens the Amiga keyboard: steer to a key and tap a button to press it. Graphics changes the look at once, and Scene the background of the new graphics. Pause stops the game. Settings pauses it too, and has sound, saving and loading your place, and starting again. Turn the phone sideways for a bigger picture.</p></details>
 <details><summary>Open source software</summary><p>Runs on <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> 4.2.3 (GPL-3.0) and the <a href="https://github.com/EmulatorJS/libretro-uae">PUAE core</a> (GPL-2.0), rebuilt from source, with its built-in AROS ROM. The archive reader and the HD picture come from <a href="https://github.com/asifsatt/xenon2-ios-web">the Xenon 2 web player</a> (GPL-3.0). No game is included. The lettering is Kanit, under the SIL Open Font License (<a href="font-license.txt">license</a>).</p></details>
+<p id="version" style="font-size:14px;margin:14px 0 0">Version 27 December, 3</p>
 </div></main></div>
-<div id="stage" hidden><div id="gamebox"></div></div>
+<div id="least"></div><div id="stage" hidden><div id="gamebox"></div></div>
 <script src="fonts.js"></script>
 <script src="lha.js"></script>
 <script src="screen.js"></script>
@@ -204,10 +206,17 @@ for(const b of starts)b.addEventListener('click',()=>{
 function fit(){
   const s=$('stage'),w=window.visualViewport;if(s.hidden)return;
   document.documentElement.style.overflow='hidden';document.body.style.background='#000';if(scrollX||scrollY)scrollTo(0,0);
-  const zoomed=w&&Math.abs(w.scale-1)>.02,h=w&&!zoomed?Math.min(innerHeight,w.height):innerHeight,top=w&&!zoomed?Math.max(0,w.offsetTop):0;
-  s.style.top=top+'px';s.style.bottom='auto';s.style.height=h+'px';s.style.setProperty('--u',h/100+'px');
+  let x=0,y=0,wide=innerWidth,high=innerHeight;
+  if(w){x=Math.max(0,w.offsetLeft);y=Math.max(0,w.offsetTop);wide=w.width;high=w.height}                    // zoomed or moved: the part in view
+  // On its side, Safari can lay its bar over the top without saying so. What is left below it is the least height a page can have.
+  const least=$('least').offsetHeight,room=high-least;
+  if((!w||Math.abs(w.scale-1)<.02)&&innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&room>4&&room<140){y+=room;high=least}
+  const now=[x,y,wide,high].map(n=>n.toFixed(1)).join();if(now===fit.last)return;fit.last=now;
+  Object.assign(s.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto',width:wide+'px',height:high+'px'});
+  s.style.setProperty('--u',high/100+'px');s.style.setProperty('--v',wide/100+'px');
 }
 for(const o of [window,window.visualViewport])if(o)for(const e of ['resize','scroll','orientationchange','pageshow'])o.addEventListener(e,()=>{fit();setTimeout(fit,150);setTimeout(fit,700)});
+setInterval(fit,500);   // Safari doesn't always say when its bars move
 async function launch(){
   starts.forEach(b=>{b.disabled=true});say('Loading the Amiga');
   try{
@@ -227,7 +236,7 @@ async function launch(){
     EmulatorJS.prototype.checkForUpdates=()=>{};
     if(!window.indexedDB)EJS_GameManager.prototype.mountFileSystems=async function(){this.mkdir('/data');this.mkdir('/data/saves')};
     EmulatorJS.prototype.checkCompression=async(d,m,each)=>{if(each){each('!!notCompressedData',d);return {}}return {'!!notCompressedData':d}};
-    $('home').hidden=true;$('stage').hidden=false;fit();
+    scrollTo(0,0);$('home').hidden=true;$('stage').hidden=false;fit();
     // Keep each drawn frame readable: view.js reads it and draws the picture the player sees.
     const getContext=HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext=function(t,o){return getContext.call(this,t,/webgl/.test(t)?{...o,preserveDrawingBuffer:true}:o)};
@@ -243,7 +252,7 @@ async function launch(){
       gm.setFastForwardRatio(0);gm.toggleFastForward(1);
       const t=setInterval(()=>{if(gm.getFrameNum()<BOOT_FRAMES)return;clearInterval(t);gm.toggleFastForward(0);wait.remove();const view=window.view=View.start(emu,settings);Controls.start(emu,parent,view,settings,b=>settingRows(b,true),saves,changeSetting);},50);
     });
-  }catch(e){console.error(e);$('home').hidden=false;$('stage').hidden=true;document.documentElement.style.overflow='';document.body.style.background='';starts.forEach(b=>{b.disabled=false});say('Could not start: '+e.message+'. Reload the page and try again.');}
+  }catch(e){console.error(e);$('home').hidden=false;$('stage').hidden=true;document.documentElement.style.overflow='';fit.last='';document.body.style.background='';starts.forEach(b=>{b.disabled=false});say('Could not start: '+e.message+'. Reload the page and try again.');}
 }
 }
 </script></body></html>
