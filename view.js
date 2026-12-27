@@ -240,7 +240,7 @@ const View = (() => {
       if (size !== want) {
         size = want; canvas.width = w * k; canvas.height = h * k;
         canvas.style.imageRendering = hd ? "auto" : "pixelated";
-        canvas.style.setProperty("--wide", 100 * w / h + "dvh");
+        canvas.style.setProperty("--wide", "calc(" + 100 * w / h + " * var(--u, 1dvh))");
       }
       const px = new Uint8Array(cells.buffer, cells.byteOffset, w * h * 4);
       if (screen) screen.draw(px, w, h, k); else flat.putImageData(new ImageData(new Uint8ClampedArray(px), w, h), 0, 0);
