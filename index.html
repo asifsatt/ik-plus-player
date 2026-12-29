@@ -103,7 +103,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px
 <details><summary>Classic, keyboard and controller</summary><p>Classic is the original joystick: the left half steers in eight directions and the right half is Fire. On a computer, use the arrow keys and X. Bluetooth controllers work too.</p></details>
 <details><summary>Keys, pause and saving</summary><p>Keys opens the Amiga keyboard: steer to a key and tap a button to press it. Graphics changes the look at once, and Scene the background of the new graphics. Pause stops the game. Settings pauses it too, and has sound, saving and loading your place, and starting again. Turn the phone sideways for a bigger picture.</p></details>
 <details><summary>Open source software</summary><p>Runs on <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> 4.2.3 (GPL-3.0) and the <a href="https://github.com/EmulatorJS/libretro-uae">PUAE core</a> (GPL-2.0), rebuilt from source, with its built-in AROS ROM. The archive reader and the HD picture come from <a href="https://github.com/asifsatt/xenon2-ios-web">the Xenon 2 web player</a> (GPL-3.0). No game is included. The lettering is Kanit, under the SIL Open Font License (<a href="font-license.txt">license</a>).</p></details>
-<p id="version" style="font-size:14px;margin:14px 0 0">Version 27 December, 3</p>
+<p id="version" style="font-size:14px;margin:14px 0 0">Version 29 December</p>
 </div></main></div>
 <div id="least"></div><div id="stage" hidden><div id="gamebox"></div></div>
 <script src="fonts.js"></script>
@@ -202,6 +202,21 @@ const BOOT_FRAMES=1150; // the Amiga is up and the game is on screen by here
 for(const b of starts)b.addEventListener('click',()=>{
   settings.practice=+(b.dataset.practice||0);if(b.id==='goarcade')settings.graphics=2;else if(b.id==='play'&&settings.graphics===2)settings.graphics=0;labels();
   launch()});
+// The game keeps time by the clock, not by the screen. A phone that is hot or saving power gives a page
+// 30 pictures a second or fewer; the emulator's steps that were missed are then taken before the next picture.
+{
+  const raf=window.requestAnimationFrame.bind(window),STEP=1000/60;let inside=false,again=null,last=0,owed=0,cost=8;
+  window.requestAnimationFrame=f=>{
+    if(f.name!=='MainLoop_runner')return raf(f);
+    if(inside){again=f;return 0}
+    return raf(t=>{
+      owed=Math.min(3,owed+(last?Math.min(200,t-last):STEP)/STEP);last=t;
+      const began=performance.now();let next=f;inside=true;
+      try{for(let n=0;next&&(n<1||owed>=.9&&n<3&&performance.now()-began+cost<22);++n){again=null;const g=next,from=performance.now();--owed;g(t);next=again;cost+=(performance.now()-from-cost)*.1}}finally{inside=false}
+      owed=Math.max(-1,Math.min(owed,1));again=null;if(next)window.requestAnimationFrame(next);
+    });
+  };
+}
 // The game fills just what can be seen: Safari's bars cover part of the window, and may leave the page moved up under them.
 function fit(){
   const s=$('stage'),w=window.visualViewport;if(s.hidden)return;

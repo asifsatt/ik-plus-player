@@ -520,7 +520,7 @@ const Arcade = (() => {
       print("LEVEL", 886, 29, 25, "center", WHITE); print(peek(0x7cf).toString(16), 886, 78, 50, "center");
     }
 
-    let gap = 16.7, last = 0, load = 0, spent = 0, thin = 0, wait = 10000, odd = false;
+    let gap = 16.7, last = 0, load = 0, spent = 0, thin = 0, wait = 6000, paceT = 0, paceN = 0, odd = false;
     function draw(t) {
       requestAnimationFrame(draw);
       const began = performance.now();
@@ -532,8 +532,8 @@ const Arcade = (() => {
       if (canvas.hidden === mine) { canvas.hidden = !mine; view.canvas.style.display = mine ? "none" : ""; }
       // Drawing must not hold the game back: where the device can't keep up, only every second picture is drawn.
       gap += (Math.min(100, t - (last || t)) - gap) * 0.05; last = t; load = load * 0.95 + spent * 0.05; spent = 0;
-      // Only when the drawing itself is what takes the time (a phone saving power is slow by choice), and without going back and forth.
-      if (gap > 19.5 && load > 7 && !thin && t > 6000) { thin = t; wait *= 2; } else if (thin && t - thin > wait && gap < 17.5 && load < 3) thin = 0;
+      // Only when the game itself falls behind its 50 steps a second.
+      if (t - paceT > 1500) { const n = view.frame(), rate = (n - paceN) / (t - paceT) * 1000, long = t - paceT > 2500; paceN = n; paceT = t; if (!long && n > 200 && rate > 5) { if (rate < 45 && !thin) { thin = t; wait *= 2; } else if (thin && t - thin > wait && rate > 48.5) thin = 0; } }
       if (plain && thin && (odd = !odd)) return;
       if (!on()) { if (phase !== "off") { phase = "off"; settings.still = false; made.clear(); ahead = []; dressed = false; } if (plain && outfit !== settings.practice) { outfit = settings.practice; dressed = false; } if (plain) { belt(); match(t); if (view.keyboard()) keyboard(); spent = performance.now() - began; } return; }
       const between = phase === "bonus" || phase === "bonusover";

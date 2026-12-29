@@ -254,12 +254,14 @@ const View = (() => {
       if (each > 24 && each < 200 && most === 4 && settings.graphics !== 1) { most = 2; dirty = true; }
       stats.each = each; stats.most = most;
     }
+    let rest = 0, painted = false;
     function tick() {
       requestAnimationFrame(tick);
       const n = gm.getFrameNum(), t = performance.now(), fresh = n !== seen;
       pace(t);
       if (!fresh && !busy && !dirty) return;
-      if (fresh) { seen = n; look(); change(); grab(); crop(); const skin = window.arcade && arcade.skin(); if (skin) { if (!keyed) copy(); reset(); } else if (!wide && settings.practice !== 5) { study(t); stats.cost = (stats.cost || 0) * 0.95 + (performance.now() - t) * 0.05; } }
+      if (fresh) { seen = n; look(); change(); const skin = window.arcade && arcade.skin(); if (skin && painted && ++rest < 3 && !keyed) { ++stats.frames; return; }   // arcade.js needs the game's picture only now and then, and reading it is slow
+        rest = 0; painted = skin; grab(); crop(); if (skin) { if (!keyed) copy(); reset(); } else if (!wide && settings.practice !== 5) { study(t); stats.cost = (stats.cost || 0) * 0.95 + (performance.now() - t) * 0.05; } }
       ++stats.frames; dirty = false; busy = false;
       if (settings.practice === 5 || window.arcade && arcade.skin()) return;                     // arcade.js draws
       if (wide) show(frame, FW, FH);
